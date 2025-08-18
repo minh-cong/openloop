@@ -24,14 +24,31 @@ def resolve_urls(urls_to_resolve: List[Any], id: int) -> Dict[str, str]:
     Create a map of long URLs to a short URL with a unique id for each url.
     Ensures each original URL gets a consistent shortened form while maintaining uniqueness.
     """
-    prefix = f"https://openai-search.cloud.com/id/"
-    urls = [site.web.uri if hasattr(site, 'web') else str(site) for site in urls_to_resolve]
+    prefix = "https://openai-search.cloud.com/id/"
 
-    # Create a dictionary that maps each unique URL to its first occurrence index
-    resolved_map = {}
-    for idx, url in enumerate(urls):
+    # Extract the URL string from each item.  Some objects expose the URL via a
+    # ``web`` attribute with a ``uri`` property, while others might already be
+    # strings.  The previous implementation accessed ``site.web.uri`` whenever a
+    # ``web`` attribute was present which could raise an ``AttributeError`` when
+    # ``web`` existed but lacked a ``uri`` attribute.  Here we guard against that
+    # scenario and gracefully fall back to ``str(site)``.
+    urls: List[str] = []
+    for site in urls_to_resolve:
+        web = getattr(site, "web", None)
+        if web is not None and hasattr(web, "uri"):
+            urls.append(web.uri)
+        else:
+            urls.append(str(site))
+
+    # Map each unique URL to a sequential id so that duplicate URLs receive the
+    # same shortened value without leaving gaps in the numbering.  The previous
+    # logic used ``enumerate`` which produced numbers based on the original list
+    # index; duplicates therefore resulted in non-sequential ids (e.g. 0 and 2
+    # instead of 0 and 1).
+    resolved_map: Dict[str, str] = {}
+    for url in urls:
         if url not in resolved_map:
-            resolved_map[url] = f"{prefix}{id}-{idx}"
+            resolved_map[url] = f"{prefix}{id}-{len(resolved_map)}"
 
     return resolved_map
 
