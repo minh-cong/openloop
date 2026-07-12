@@ -2,6 +2,8 @@
 
 AI research assistant that searches the web and synthesizes comprehensive answers. Built with LangGraph, OpenAI, and real-time web search.
 
+> **Attribution**: Adapted from Google's [gemini-fullstack-langgraph-quickstart](https://github.com/google-gemini/gemini-fullstack-langgraph-quickstart) (Apache-2.0). Changes in this fork: swapped Gemini for OpenAI models, replaced Google Search grounding with the Tavily API, and fixed citation URL-resolution/attribute-handling bugs.
+
 ## How it works
 
 1. Takes a question and generates optimized search queries
